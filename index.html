@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histogram AI — Scan Any Food. Know Everything Instantly.</title>
+  <meta name="description" content="Histogram AI scans any packaged food product and delivers a complete nutrition intelligence report — Nutri-Score, additives, macros, AI-powered analysis, and more.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,900&family=Inter:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Morphing Background Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- ═══════════════ NAVIGATION ═══════════════ -->
+  <header class="nav-header" id="navHeader">
+    <nav class="nav-container">
+      <a href="#" class="nav-logo">
+        <span class="logo-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="18" width="6" height="12" rx="2" fill="#2E7D32"/>
+            <rect x="10" y="12" width="6" height="18" rx="2" fill="#388E3C"/>
+            <rect x="18" y="6" width="6" height="24" rx="2" fill="#4CAF50"/>
+            <rect x="26" y="2" width="4" height="28" rx="2" fill="#2A9D8F"/>
+          </svg>
+        </span>
+        <span class="logo-text">Histogram <span class="logo-ai">AI</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features" class="nav-link" data-section="features">Features</a></li>
+        <li><a href="#scanner" class="nav-link" data-section="scanner">Scanner</a></li>
+        <li><a href="#intelligence" class="nav-link" data-section="intelligence">Intelligence</a></li>
+        <li><a href="#compare" class="nav-link" data-section="compare">Compare</a></li>
+        <li><a href="#blog" class="nav-link" data-section="blog">Learn</a></li>
+        <li><a href="#profile" class="nav-link" data-section="profile">Profile</a></li>
+      </ul>
+      <a href="#cta" class="btn btn-primary nav-cta magnetic-btn" aria-label="Start scanning food products">Start Scanning</a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="hero" id="hero">
+      <canvas id="particleCanvas" class="particle-canvas"></canvas>
+
+      <!-- Floating Food Emojis -->
+      <div class="floating-emojis">
+        <span class="emoji" data-depth="0.3" style="top:15%;left:8%">🍎</span>
+        <span class="emoji" data-depth="0.5" style="top:25%;right:12%">🥑</span>
+        <span class="emoji" data-depth="0.2" style="top:60%;left:5%">🍊</span>
+        <span class="emoji" data-depth="0.6" style="top:70%;right:8%">🥦</span>
+        <span class="emoji" data-depth="0.4" style="top:40%;left:15%">🫐</span>
+        <span class="emoji" data-depth="0.35" style="top:80%;right:20%">🍋</span>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-text">
+          <span class="eyebrow reveal" data-reveal="fade-up">Nutrition Intelligence Platform</span>
+          <h1 class="hero-headline gradient-text reveal" data-reveal="fade-up" data-delay="1">
+            Scan Any Food.<br>Know Everything Instantly.
+          </h1>
+          <p class="hero-sub reveal" data-reveal="fade-up" data-delay="2">
+            Histogram AI transforms every barcode into a complete nutrition intelligence report — 
+            Nutri-Score, additives, health risks, and AI-powered analysis in under 2 seconds.
+          </p>
+          <div class="hero-ctas reveal" data-reveal="fade-up" data-delay="3">
+            <a href="#scanner" class="btn btn-primary btn-lg magnetic-btn" aria-label="Scan your first product">
+              <span class="btn-text">Scan Your First Product</span>
+              <span class="btn-icon">→</span>
+            </a>
+            <a href="#intelligence" class="btn btn-ghost btn-lg" aria-label="See how it works">
+              See How It Works
+            </a>
+          </div>
+        </div>
+        <div class="hero-visual reveal" data-reveal="scale-in" data-delay="2">
+          <div class="hero-phone-mockup">
+            <div class="phone-screen">
+              <div class="mock-status-bar">
+                <span>9:41</span>
+                <span>●●●</span>
+              </div>
+              <div class="mock-scanner-ui">
+                <div class="mock-scan-frame">
+                  <div class="scan-corner tl"></div>
+                  <div class="scan-corner tr"></div>
+                  <div class="scan-corner bl"></div>
+                  <div class="scan-corner br"></div>
+                  <div class="scan-line"></div>
+                </div>
+                <p class="mock-scan-text">Point at any barcode</p>
+              </div>
+              <div class="mock-result-preview">
+                <div class="mock-nutriscore">
+                  <span class="ns-badge ns-a active">A</span>
+                  <span class="ns-badge ns-b">B</span>
+                  <span class="ns-badge ns-c">C</span>
+                  <span class="ns-badge ns-d">D</span>
+                  <span class="ns-badge ns-e">E</span>
+                </div>
+                <div class="mock-health-score">
+                  <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(46,125,50,0.15)" stroke-width="4"/>
+                    <circle cx="30" cy="30" r="26" fill="none" stroke="#2E7D32" stroke-width="4" stroke-dasharray="163.36" stroke-dashoffset="30" stroke-linecap="round" class="health-ring-anim"/>
+                  </svg>
+                  <span class="ring-label">82</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-indicator reveal" data-reveal="fade-up" data-delay="4">
+        <span>Scroll to explore</span>
+        <div class="scroll-arrow">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 4v12M4 10l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ STATS STRIP ═══════════════ -->
+    <section class="stats-strip" id="features">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-item reveal" data-reveal="fade-up">
+            <span class="stat-number" data-target="4000000" data-suffix="+" data-prefix="">4M+</span>
+            <span class="stat-label">Products Indexed</span>
+          </div>
+          <div class="stat-item reveal" data-reveal="fade-up" data-delay="1">
+            <span class="stat-number" data-target="59" data-suffix="" data-prefix="">59</span>
+            <span class="stat-label">Additives Decoded</span>
+          </div>
+          <div class="stat-item reveal" data-reveal="fade-up" data-delay="2">
+            <span class="stat-number" data-target="2" data-suffix="s" data-prefix="<">&lt;2s</span>
+            <span class="stat-label">Scan Time</span>
+          </div>
+          <div class="stat-item reveal" data-reveal="fade-up" data-delay="3">
+            <span class="stat-number" data-target="5" data-suffix="" data-prefix="" data-format="grade">A–E</span>
+            <span class="stat-label">Nutri-Score Grades</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PRODUCT SCANNER ═══════════════ -->
+    <section class="section section-alt" id="scanner">
+      <div class="container">
+        <div class="section-header reveal" data-reveal="fade-up">
+          <span class="eyebrow">Smart Scanner</span>
+          <h2 class="section-title">Point. Detect. <em>Done.</em></h2>
+          <p class="section-sub">No button press needed. Quagga2-powered barcode detection with a 3-confirmation filter locks onto the product automatically.</p>
+        </div>
+
+        <div class="scanner-showcase">
+          <div class="scanner-states reveal" data-reveal="slide-left">
+            <!-- State 1: Idle -->
+            <div class="scanner-card active" id="scannerIdle">
+              <div class="scanner-card-header">
+                <span class="scanner-state-dot idle"></span>
+                <span class="scanner-state-label">Idle</span>
+              </div>
+              <div class="scanner-card-body">
+                <div class="scanner-frame">
+                  <div class="scan-corner tl"></div>
+                  <div class="scan-corner tr"></div>
+                  <div class="scan-corner bl"></div>
+                  <div class="scan-corner br"></div>
+                </div>
+                <p class="scanner-msg">Point camera at any barcode</p>
+              </div>
+            </div>
+
+            <!-- State 2: Scanning -->
+            <div class="scanner-card" id="scannerScanning">
+              <div class="scanner-card-header">
+                <span class="scanner-state-dot scanning"></span>
+                <span class="scanner-state-label">Scanning...</span>
+              </div>
+              <div class="scanner-card-body">
+                <div class="scanner-frame scanning">
+                  <div class="scan-corner tl"></div>
+                  <div class="scan-corner tr"></div>
+                  <div class="scan-corner bl"></div>
+                  <div class="scan-corner br"></div>
+                  <div class="scan-beam"></div>
+                </div>
+                <p class="scanner-msg">Detecting barcode... (2/3 confirmations)</p>
+              </div>
+            </div>
+
+            <!-- State 3: Result -->
+            <div class="scanner-card" id="scannerResult">
+              <div class="scanner-card-header">
+                <span class="scanner-state-dot result"></span>
+                <span class="scanner-state-label">Product Found</span>
+              </div>
+              <div class="scanner-card-body">
+                <div class="scanner-result-info">
+                  <div class="result-product">
+                    <span class="result-emoji">🥜</span>
+                    <div>
+                      <strong>Organic Almond Butter</strong>
+                      <span class="result-brand">NutriHarvest • 340g</span>
+                    </div>
+                  </div>
+                  <div class="result-quick-score">
+                    <span class="ns-badge ns-a active">A</span>
+                    <span class="result-health">Health: 87/100</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scanner-info reveal" data-reveal="slide-right">
+            <div class="info-feature">
+              <div class="info-icon">📷</div>
+              <div>
+                <h4>Automatic Detection</h4>
+                <p>No button presses. Point your camera and Quagga2 handles the rest with real-time barcode recognition.</p>
+              </div>
+            </div>
+            <div class="info-feature">
+              <div class="info-icon">✅</div>
+              <div>
+                <h4>3-Confirmation Filter</h4>
+                <p>Triple-checks every scan to eliminate false positives. Only confirmed barcodes proceed to lookup.</p>
+              </div>
+            </div>
+            <div class="info-feature">
+              <div class="info-icon">⚡</div>
+              <div>
+                <h4>Under 2 Seconds</h4>
+                <p>From barcode detection to full nutrition report in less than 2 seconds. Real-time food intelligence.</p>
+              </div>
+            </div>
+
+            <button class="btn btn-primary magnetic-btn scanner-demo-btn" id="scannerDemoBtn" aria-label="Watch scanner demo">
+              <span class="btn-text">Watch Scanner Demo</span>
+              <span class="btn-icon">▶</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ NUTRITION INTELLIGENCE ═══════════════ -->
+    <section class="section" id="intelligence">
+      <div class="container">
+        <div class="section-header reveal" data-reveal="fade-up">
+          <span class="eyebrow">Nutrition Intelligence Report</span>
+          <h2 class="section-title">Everything About Your Food.<br><em>In One Screen.</em></h2>
+          <p class="section-sub">Every scan generates a comprehensive intelligence report — from Nutri-Score to AI analysis.</p>
+        </div>
+
+        <div class="intelligence-grid">
+          <!-- Nutri-Score Card -->
+          <div class="intel-card tilt-card reveal" data-reveal="fade-up">
+            <div class="intel-card-icon">🏆</div>
+            <h3>Nutri-Score Badge</h3>
+            <p>European-standard nutrition grading from A (healthiest) to E. Color-coded for instant comprehension.</p>
+            <div class="nutriscore-display">
+              <span class="ns-badge ns-a active">A</span>
+              <span class="ns-badge ns-b">B</span>
+              <span class="ns-badge ns-c">C</span>
+              <span class="ns-badge ns-d">D</span>
+              <span class="ns-badge ns-e">E</span>
+            </div>
+          </div>
+
+          <!-- Health Score -->
+          <div class="intel-card intel-card-featured tilt-card reveal" data-reveal="fade-up" data-delay="1">
+            <div class="intel-card-icon">💚</div>
+            <h3>Health Score</h3>
+            <p>Proprietary 0–100 health rating combining nutrition quality, additive risks, and processing level.</p>
+            <div class="health-score-display">
+              <svg class="health-ring" width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(46,125,50,0.12)" stroke-width="8"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="#2E7D32" stroke-width="8" 
+                  stroke-dasharray="326.73" stroke-dashoffset="326.73" stroke-linecap="round"
+                  class="health-ring-fill" data-score="82"/>
+              </svg>
+              <div class="health-ring-text">
+                <span class="health-ring-number" data-target="82">0</span>
+                <span class="health-ring-label">Health Score</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Macro Bars -->
+          <div class="intel-card tilt-card reveal" data-reveal="fade-up" data-delay="2">
+            <div class="intel-card-icon">📊</div>
+            <h3>Macro Nutrition</h3>
+            <p>Visual breakdown of calories, protein, carbs, fat, and fiber with percentage bars.</p>
+            <div class="macro-bars">
+              <div class="macro-bar-item">
+                <div class="macro-bar-label"><span>Protein</span><span>24g</span></div>
+                <div class="macro-bar-track"><div class="macro-bar-fill" data-width="68" style="--bar-color:#2E7D32"></div></div>
+              </div>
+              <div class="macro-bar-item">
+                <div class="macro-bar-label"><span>Carbs</span><span>42g</span></div>
+                <div class="macro-bar-track"><div class="macro-bar-fill" data-width="55" style="--bar-color:#2A9D8F"></div></div>
+              </div>
+              <div class="macro-bar-item">
+                <div class="macro-bar-label"><span>Fat</span><span>12g</span></div>
+                <div class="macro-bar-track"><div class="macro-bar-fill" data-width="35" style="--bar-color:#E9C46A"></div></div>
+              </div>
+              <div class="macro-bar-item">
+                <div class="macro-bar-label"><span>Fiber</span><span>8g</span></div>
+                <div class="macro-bar-track"><div class="macro-bar-fill" data-width="45" style="--bar-color:#4CAF50"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Additive Decoder -->
+          <div class="intel-card tilt-card reveal" data-reveal="fade-up" data-delay="3">
+            <div class="intel-card-icon">🔬</div>
+            <h3>Additive Decoder</h3>
+            <p>Every E-number in your food decoded with risk level, full name, and what it actually does.</p>
+            <div class="additive-pills">
+              <span class="pill pill-low">E300 — Vitamin C <small>Low Risk</small></span>
+              <span class="pill pill-moderate">E621 — MSG <small>Moderate</small></span>
+              <span class="pill pill-high">E211 — Sodium Benzoate <small>High Risk</small></span>
+            </div>
+          </div>
+
+          <!-- Ingredient Translation -->
+          <div class="intel-card tilt-card reveal" data-reveal="fade-up" data-delay="4">
+            <div class="intel-card-icon">🌍</div>
+            <h3>15-Language Translation</h3>
+            <p>Ingredient lists translated across 15 languages. Whether you're traveling or shopping imported goods.</p>
+            <div class="language-tags">
+              <span class="lang-tag">English</span>
+              <span class="lang-tag">Español</span>
+              <span class="lang-tag">Français</span>
+              <span class="lang-tag">Deutsch</span>
+              <span class="lang-tag">日本語</span>
+              <span class="lang-tag active">+10 more</span>
+            </div>
+          </div>
+
+          <!-- Burn Alert -->
+          <div class="intel-card intel-card-burn tilt-card reveal" data-reveal="fade-up" data-delay="5">
+            <div class="intel-card-icon">🔥</div>
+            <h3>Calorie Burn Alert</h3>
+            <p>See exactly how much walking it takes to burn off what you eat. Minutes, steps, distance.</p>
+            <div class="burn-display">
+              <div class="burn-stat">
+                <span class="burn-number">34</span>
+                <span class="burn-unit">min walk</span>
+              </div>
+              <div class="burn-divider"></div>
+              <div class="burn-stat">
+                <span class="burn-number">4,200</span>
+                <span class="burn-unit">steps</span>
+              </div>
+              <div class="burn-divider"></div>
+              <div class="burn-stat">
+                <span class="burn-number">2.8</span>
+                <span class="burn-unit">km</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ADDITIVE DECODER DEEP DIVE ═══════════════ -->
+    <section class="section section-alt" id="additives">
+      <div class="container">
+        <div class="split-layout">
+          <div class="split-text reveal" data-reveal="slide-left">
+            <span class="eyebrow">Additive Intelligence</span>
+            <h2 class="section-title">We Decode What's<br><em>Hiding in Your Food.</em></h2>
+            <p>59 E-numbers fully decoded with scientific names, purposes, and real risk assessments. No more guessing what E621 or E211 means for your health.</p>
+            <div class="additive-breakdown">
+              <div class="additive-risk-row">
+                <span class="risk-dot low"></span>
+                <span class="risk-label">Low Risk</span>
+                <span class="risk-count">38 additives</span>
+              </div>
+              <div class="additive-risk-row">
+                <span class="risk-dot moderate"></span>
+                <span class="risk-label">Moderate Risk</span>
+                <span class="risk-count">14 additives</span>
+              </div>
+              <div class="additive-risk-row">
+                <span class="risk-dot high"></span>
+                <span class="risk-label">High Risk</span>
+                <span class="risk-count">7 additives</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-visual reveal" data-reveal="slide-right">
+            <div class="additive-card-stack">
+              <div class="additive-detail-card">
+                <div class="adc-header">
+                  <span class="adc-code">E300</span>
+                  <span class="pill pill-low">Low Risk</span>
+                </div>
+                <h4>Ascorbic Acid (Vitamin C)</h4>
+                <p>An antioxidant naturally found in fruits. Used as a preservative. Generally recognized as safe.</p>
+              </div>
+              <div class="additive-detail-card">
+                <div class="adc-header">
+                  <span class="adc-code">E621</span>
+                  <span class="pill pill-moderate">Moderate</span>
+                </div>
+                <h4>Monosodium Glutamate (MSG)</h4>
+                <p>Flavor enhancer. Natural in some foods, but synthetic forms may cause sensitivity in some individuals.</p>
+              </div>
+              <div class="additive-detail-card">
+                <div class="adc-header">
+                  <span class="adc-code">E211</span>
+                  <span class="pill pill-high">High Risk</span>
+                </div>
+                <h4>Sodium Benzoate</h4>
+                <p>Preservative that may form benzene (a carcinogen) when combined with vitamin C. Linked to hyperactivity in children.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ AI FALLBACK ═══════════════ -->
+    <section class="section" id="ai-fallback">
+      <div class="container">
+        <div class="ai-banner reveal" data-reveal="scale-in">
+          <div class="ai-banner-glow"></div>
+          <div class="ai-banner-content">
+            <div class="ai-banner-badge">
+              <span class="ai-pulse"></span>
+              <span>Powered by Claude AI</span>
+            </div>
+            <h2 class="section-title">When Databases Fail,<br><em>AI Fills the Gap.</em></h2>
+            <p>When Open Food Facts has no data for a product, Histogram AI activates Claude AI to estimate nutrition values with a transparent confidence level. You always get an answer.</p>
+            <div class="ai-confidence-demo">
+              <div class="ai-confidence-bar">
+                <div class="ai-confidence-fill" data-width="87"></div>
+              </div>
+              <div class="ai-confidence-meta">
+                <span class="ai-confidence-label">AI Confidence</span>
+                <span class="ai-confidence-value">87%</span>
+              </div>
+            </div>
+            <div class="ai-features-row">
+              <div class="ai-feat">
+                <span>🧠</span>
+                <p>Intelligent Estimation</p>
+              </div>
+              <div class="ai-feat">
+                <span>📊</span>
+                <p>Confidence Scoring</p>
+              </div>
+              <div class="ai-feat">
+                <span>🔄</span>
+                <p>Continuous Learning</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PRODUCT COMPARE ═══════════════ -->
+    <section class="section section-alt" id="compare">
+      <div class="container">
+        <div class="section-header reveal" data-reveal="fade-up">
+          <span class="eyebrow">Product Compare</span>
+          <h2 class="section-title">Side by Side.<br><em>Smarter Choices.</em></h2>
+          <p class="section-sub">Compare any two scanned products head to head. Better values highlighted in green.</p>
+        </div>
+
+        <div class="compare-table-wrapper reveal" data-reveal="fade-up" data-delay="1">
+          <div class="compare-table">
+            <div class="compare-header">
+              <div class="compare-col compare-label-col">Nutrient</div>
+              <div class="compare-col compare-product-col">
+                <span class="compare-product-emoji">🥜</span>
+                <span>Almond Butter</span>
+                <span class="ns-badge ns-a small active">A</span>
+              </div>
+              <div class="compare-col compare-product-col">
+                <span class="compare-product-emoji">🍫</span>
+                <span>Hazelnut Spread</span>
+                <span class="ns-badge ns-d small">D</span>
+              </div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Calories</div>
+              <div class="compare-col better">190 kcal</div>
+              <div class="compare-col">250 kcal</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Protein</div>
+              <div class="compare-col better">7g</div>
+              <div class="compare-col">2g</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Sugar</div>
+              <div class="compare-col better">3g</div>
+              <div class="compare-col">21g</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Fat</div>
+              <div class="compare-col better">16g</div>
+              <div class="compare-col">13g</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Fiber</div>
+              <div class="compare-col better">3.5g</div>
+              <div class="compare-col">1g</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-col compare-label-col">Additives</div>
+              <div class="compare-col better">0</div>
+              <div class="compare-col">4</div>
+            </div>
+            <div class="compare-row compare-row-score">
+              <div class="compare-col compare-label-col">Health Score</div>
+              <div class="compare-col better">87/100</div>
+              <div class="compare-col">34/100</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ BLOG / EDUCATION ═══════════════ -->
+    <section class="section" id="blog">
+      <div class="container">
+        <div class="section-header reveal" data-reveal="fade-up">
+          <span class="eyebrow">Learn</span>
+          <h2 class="section-title">Read Your Food Labels<br><em>Like a Scientist.</em></h2>
+          <p class="section-sub">Expert guides that teach you to decode what the food industry doesn't want you to understand.</p>
+        </div>
+
+        <div class="blog-grid">
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up">
+            <div class="blog-card-tag">Guide</div>
+            <h3>Understanding E-Numbers</h3>
+            <p>A complete guide to food additive codes — what they mean, which are safe, and which to avoid.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up" data-delay="1">
+            <div class="blog-card-tag">Essential</div>
+            <h3>How to Read Food Labels</h3>
+            <p>Ingredients, nutrition facts, claims — learn to decode every part of a food label in 10 minutes.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up" data-delay="2">
+            <div class="blog-card-tag">Deep Dive</div>
+            <h3>56 Names for Sugar</h3>
+            <p>The food industry uses 56+ names to disguise sugar. Learn them all so you're never fooled again.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up" data-delay="3">
+            <div class="blog-card-tag">Warning</div>
+            <h3>Sodium Benzoate Exposed</h3>
+            <p>Why this common preservative is more dangerous than you think — especially when paired with vitamin C.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up" data-delay="4">
+            <div class="blog-card-tag">Science</div>
+            <h3>NOVA Classification System</h3>
+            <p>How NOVA groups 1–4 classify food processing levels, and why ultra-processed foods damage health.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+          <article class="blog-card tilt-card reveal" data-reveal="fade-up" data-delay="5">
+            <div class="blog-card-tag">Red Flags</div>
+            <h3>10 Ingredients to Avoid</h3>
+            <p>The definitive list of ingredients linked to health risks — and the clean alternatives that exist.</p>
+            <span class="blog-card-link">Read Guide →</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ PERSONAL PROFILE ═══════════════ -->
+    <section class="section section-alt" id="profile">
+      <div class="container">
+        <div class="section-header reveal" data-reveal="fade-up">
+          <span class="eyebrow">Personal Profile</span>
+          <h2 class="section-title">Personalized to<br><em>Your Body. Your Goals.</em></h2>
+          <p class="section-sub">Build your profile and get nutrition targets customized to your unique body and health goals.</p>
+        </div>
+
+        <div class="profile-features">
+          <div class="profile-card tilt-card reveal" data-reveal="fade-up">
+            <div class="profile-card-icon">⚖️</div>
+            <h3>BMI Calculator</h3>
+            <p>Instant body mass index calculation with visual indicator and health range classification.</p>
+          </div>
+          <div class="profile-card tilt-card reveal" data-reveal="fade-up" data-delay="1">
+            <div class="profile-card-icon">🔥</div>
+            <h3>TDEE Calculator</h3>
+            <p>Total Daily Energy Expenditure using the Mifflin-St Jeor equation, factoring in activity level.</p>
+          </div>
+          <div class="profile-card tilt-card reveal" data-reveal="fade-up" data-delay="2">
+            <div class="profile-card-icon">📊</div>
+            <h3>Daily Macro Targets</h3>
+            <p>Personalized protein, carb, fat, and fiber targets based on your calculated TDEE and chosen goal.</p>
+          </div>
+          <div class="profile-card tilt-card reveal" data-reveal="fade-up" data-delay="3">
+            <div class="profile-card-icon">🎯</div>
+            <h3>4 Health Goals</h3>
+            <p>Weight loss, muscle gain, maintenance, or heart health. Each adjusts your macro split and daily targets.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CTA ═══════════════ -->
+    <section class="section cta-section" id="cta">
+      <div class="container">
+        <div class="cta-block reveal" data-reveal="scale-in">
+          <span class="eyebrow">Ready?</span>
+          <h2 class="section-title">Scan Your First Product.<br><em>It Takes 2 Seconds.</em></h2>
+          <p class="cta-sub">Join over 4 million indexed products. Know exactly what you're eating — starting now.</p>
+          <div class="cta-buttons">
+            <a href="#" class="btn btn-primary btn-xl magnetic-btn" aria-label="Start scanning now">
+              <span class="btn-text">Start Scanning Now</span>
+              <span class="btn-icon">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="nav-logo">
+            <span class="logo-icon">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <rect x="2" y="18" width="6" height="12" rx="2" fill="#2E7D32"/>
+                <rect x="10" y="12" width="6" height="18" rx="2" fill="#388E3C"/>
+                <rect x="18" y="6" width="6" height="24" rx="2" fill="#4CAF50"/>
+                <rect x="26" y="2" width="4" height="28" rx="2" fill="#2A9D8F"/>
+              </svg>
+            </span>
+            <span class="logo-text">Histogram <span class="logo-ai">AI</span></span>
+          </a>
+          <p class="footer-tagline">Nutrition intelligence for everyone. Scan smarter. Eat better. Live longer.</p>
+        </div>
+        <div class="footer-links-group">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#scanner">Scanner</a></li>
+            <li><a href="#intelligence">Reports</a></li>
+            <li><a href="#compare">Compare</a></li>
+            <li><a href="#profile">Profile</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-group">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="#blog">E-Numbers</a></li>
+            <li><a href="#blog">Label Reading</a></li>
+            <li><a href="#blog">Sugar Names</a></li>
+            <li><a href="#blog">NOVA System</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-group">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Histogram AI. All rights reserved.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Twitter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+          </a>
+          <a href="#" aria-label="GitHub">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+          <a href="#" aria-label="LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav">
+    <a href="#hero" class="mobile-nav-item active" aria-label="Home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#scanner" class="mobile-nav-item" aria-label="Scanner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span>Scan</span>
+    </a>
+    <a href="#intelligence" class="mobile-nav-item" aria-label="Intelligence">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Report</span>
+    </a>
+    <a href="#blog" class="mobile-nav-item" aria-label="Learn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>Learn</span>
+    </a>
+    <a href="#profile" class="mobile-nav-item" aria-label="Profile">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>
