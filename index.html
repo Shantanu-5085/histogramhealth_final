@@ -6,6 +6,7 @@
 <title>Histogram AI — Food Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,900&family=Outfit:wght@300;400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -444,18 +445,36 @@ select option{background:white;color:var(--text)}
 
 <!-- ── PROFILE ── -->
 <section id="profile" class="anchor" style="background:var(--bg2);padding:100px 32px;border-top:1px solid var(--border)">
-  <div style="max-width:900px;margin:0 auto">
-    <div style="text-align:center;margin-bottom:48px">
-      <span class="eyebrow">My Account</span>
-      <h2 style="font-size:clamp(32px,5vw,52px);letter-spacing:-.02em">Nutrition Profile</h2>
+  <div style="text-align:center;margin-bottom:48px">
+    <span class="eyebrow">My Account</span>
+    <h2 style="font-size:clamp(32px,5vw,52px);letter-spacing:-.02em">Nutrition Profile</h2>
+  </div>
+
+  <!-- AUTH WALL -->
+  <div id="authWall" style="max-width:400px;margin:0 auto">
+    <div class="card" style="text-align:center">
+      <h3 style="margin-bottom:16px;font-size:24px;letter-spacing:-.01em">Sign in to sync your data</h3>
+      <p style="color:var(--text2);font-size:14px;margin-bottom:24px;line-height:1.6">Create a free account to securely sync your profile, goals, and scan history across devices.</p>
+      <input type="email" id="authEmail" placeholder="Email address" style="margin-bottom:12px"/>
+      <input type="password" id="authPassword" placeholder="Password (min 6 chars)" style="margin-bottom:16px"/>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-g" id="btnSignUp" style="flex:1;justify-content:center" onclick="handleAuth('signup')">Sign Up</button>
+        <button class="btn btn-outline" id="btnLogin" style="flex:1;justify-content:center" onclick="handleAuth('login')">Log In</button>
+      </div>
+      <p id="authError" style="color:var(--coral);font-size:13px;margin-top:12px;display:none;font-family:'Outfit',sans-serif"></p>
     </div>
-    <div style="display:flex;align-items:center;gap:20px;margin-bottom:36px;padding:20px 24px;background:var(--surface);border-radius:20px;border:1px solid var(--border)">
+  </div>
+
+  <!-- PROFILE CONTENT (Hidden if logged out) -->
+  <div id="profileBody" style="display:none;max-width:900px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:36px;padding:20px 24px;background:var(--surface);border-radius:20px;border:1px solid var(--border);flex-wrap:wrap">
       <div id="profileAvatar" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:26px;color:white;font-weight:900">A</div>
       <div>
         <h3 id="profileNameDisplay" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">Alex Morgan</h3>
         <p style="color:var(--text3);font-family:'Outfit',sans-serif;font-size:13px">Personalized analysis active</p>
       </div>
       <span style="margin-left:auto;background:rgba(46,125,50,.1);color:var(--primary);font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;padding:5px 14px;border-radius:20px;border:1px solid rgba(46,125,50,.22)">Pro Member</span>
+      <button class="btn btn-ghost" onclick="signOut()" style="font-size:12px;color:var(--coral)">Log Out</button>
     </div>
     <div class="g2" style="margin-bottom:24px">
       <div class="card">
@@ -479,6 +498,7 @@ select option{background:white;color:var(--text)}
         </div>
         <button class="btn btn-g" id="saveBtn" onclick="saveProfile()" style="width:100%;justify-content:center;padding:14px 0">Save Profile</button>
       </div>
+    </div>
     </div>
     <div class="g4" id="profileStats"></div>
   </div>
@@ -512,6 +532,107 @@ select option{background:white;color:var(--text)}
 <div class="mobile-nav" id="mobileNav"></div>
 
 <script>
+// ── SUPABASE INITIALIZATION & AUTH ───────────────────────────────────────────
+const SUPABASE_URL = "https://uvwiadgdsvnbapnvumqc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_k0BRlgl87vGmmzz-hYyC6g_jIvcVjNr";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+// Listen for auth state changes
+supabase.auth.onAuthStateChange(async (event, session) => {
+  currentUser = session?.user || null;
+  const wall = document.getElementById("authWall");
+  const body = document.getElementById("profileBody");
+  if (currentUser) {
+    wall.style.display = "none";
+    body.style.display = "block";
+    await loadProfile();
+  } else {
+    wall.style.display = "block";
+    body.style.display = "none";
+  }
+});
+
+async function handleAuth(action) {
+  const email = document.getElementById("authEmail").value;
+  const password = document.getElementById("authPassword").value;
+  const errEl = document.getElementById("authError");
+  if(!email || !password) { errEl.textContent="Email and password required"; errEl.style.display="block"; return; }
+  
+  if(action==='signup') document.getElementById("btnSignUp").innerHTML='<span class="spinner"></span>';
+  if(action==='login') document.getElementById("btnLogin").innerHTML='<span class="spinner"></span>';
+  
+  errEl.style.display="none";
+  let res;
+  if(action === 'signup') {
+    res = await supabase.auth.signUp({ email, password, options: { data: { full_name: "New User" } } });
+  } else {
+    res = await supabase.auth.signInWithPassword({ email, password });
+  }
+  
+  document.getElementById("btnSignUp").textContent="Sign Up";
+  document.getElementById("btnLogin").textContent="Log In";
+
+  if(res.error) {
+    errEl.textContent = res.error.message;
+    errEl.style.display="block";
+  } else if (action === 'signup' && res.data.user && !res.data.session) {
+    errEl.textContent = "Check your email for the confirmation link!";
+    errEl.style.color = "var(--primary)";
+    errEl.style.display="block";
+  }
+}
+
+async function signOut() {
+  await supabase.auth.signOut();
+}
+
+async function loadProfile() {
+  if(!currentUser) return;
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+  if(data) {
+    if(data.full_name) document.getElementById("pName").value = data.full_name;
+    if(data.age) document.getElementById("pAge").value = data.age;
+    if(data.height) document.getElementById("pHeight").value = data.height;
+    if(data.weight) document.getElementById("pWeight").value = data.weight;
+    if(data.diet_type) document.getElementById("pDiet").value = data.diet_type;
+    if(data.nutrition_goal) selectGoal(data.nutrition_goal);
+    updateProfileAvatar();
+    updateStats();
+  }
+}
+
+async function saveProfile() {
+  const btn = document.getElementById("saveBtn");
+  if(!currentUser) { btn.textContent = "Please log in first"; return; }
+  
+  btn.innerHTML = '<span class="spinner"></span>';
+  const name = document.getElementById("pName").value;
+  const age = parseInt(document.getElementById("pAge").value)||28;
+  const height = parseFloat(document.getElementById("pHeight").value)||172;
+  const weight = parseFloat(document.getElementById("pWeight").value)||68;
+  const diet = document.getElementById("pDiet").value;
+  
+  const { error } = await supabase.from('profiles').upsert({
+    id: currentUser.id,
+    full_name: name,
+    age: age,
+    height: height,
+    weight: weight,
+    diet_type: diet,
+    nutrition_goal: selectedGoal,
+    updated_at: new Date().toISOString()
+  });
+
+  if(error) {
+    btn.textContent = "Error saving";
+    console.error(error);
+  } else {
+    btn.textContent = "✅ Saved!";
+  }
+  setTimeout(()=>{ btn.textContent="Save Profile"; }, 2500);
+}
+
 // ── ADDITIVE DATABASE ────────────────────────────────────────────────────────
 const ADDITIVE_DB={
   "E102":{name:"Tartrazine",purpose:"Synthetic yellow dye",risk:"high",concern:"Linked to hyperactivity in children. Banned or restricted in several countries."},
@@ -1263,6 +1384,18 @@ function renderResult(product){
   document.getElementById("navResult").style.display="inline-block";
   // Trigger initial burn card check
   rebuildScoreCard();
+  
+  // Save scan to history if logged in
+  if(currentUser && product.barcode) {
+    const hs = healthScore(product.nutrition);
+    supabase.from('scans').insert({
+      user_id: currentUser.id,
+      barcode: product.barcode,
+      product_name: product.name,
+      health_score: hs.score
+    }).then(({error}) => { if(error) console.error("Error saving scan history:", error); });
+  }
+
   setTimeout(()=>scrollToSection("result"),120);
 }
 
@@ -1439,11 +1572,7 @@ function updateStats(){
     </div>`).join("");
 }
 
-function saveProfile(){
-  const btn=document.getElementById("saveBtn");
-  btn.textContent="✅ Saved!";
-  setTimeout(()=>{btn.textContent="Save Profile";},2500);
-}
+// (saveProfile logic was moved to the Supabase integration block at the top)
 
 // ── INGREDIENT TRANSLATION ────────────────────────────────────────────────────
 async function translateIngredients(){
@@ -1792,14 +1921,26 @@ function isNutritionMissing(n){
   return keys.every(k => !n[k] || n[k] === 0);
 }
 
-async function fetchNutritionFromAI(productName, brand){
-  // ── DISABLED: Direct Anthropic API calls are blocked by CORS from browsers.
-  // ── This will be re-enabled via a Supabase Edge Function (server-side proxy)
-  // ── once backend integration is set up.
-  //
-  // To enable: create a Supabase Edge Function that proxies to api.anthropic.com
-  // with your x-api-key, then replace the URL below with your function endpoint.
-  return { error: "AI fallback not available — requires server-side proxy (coming with Supabase integration)" };
+async function fetchNutritionFromAI(productName, brand, ingredients=""){
+  try {
+    const { data, error } = await supabase.functions.invoke('claude-proxy', {
+      body: { productName, brand, ingredients }
+    });
+
+    if(error) {
+      console.warn("Edge function error:", error);
+      return { error: "AI proxy failed — Please ensure the Edge Function is deployed and ANTHROPIC_API_KEY is set in Supabase Secrets." };
+    }
+
+    if(data && typeof data.calories === 'number') {
+      return data;
+    }
+    
+    return { error: "Invalid data returned from AI proxy." };
+  } catch(e) {
+    console.warn("AI Fallback failed:", e);
+    return { error: "AI fallback failed to execute." };
+  }
 }
 
 // Show a slim banner inside the result that explains AI-filled data
