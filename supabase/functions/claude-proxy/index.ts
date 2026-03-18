@@ -14,41 +14,38 @@ serve(async (req) => {
     const { productName, brand, ingredients } = await req.json()
 
     // Key must be stored securely in Supabase Secrets
-    const anthropicKey = Deno.env.get('ANTHROPIC_API_KEY');
-    if (!anthropicKey) {
-      throw new Error("ANTHROPIC_API_KEY is not set in Supabase edge function environment variables.")
+    const apiKey = Deno.env.get('GEMINI_API_KEY');
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is not set in Supabase edge function environment variables.")
     }
 
     const payload = {
-      model: "claude-3-haiku-20240307",
-      max_tokens: 300,
-      system: "You are an expert nutritionist. Return ONLY valid JSON matching this schema, no markdown blocks or extra text: { \"calories\": number, \"protein\": number, \"carbs\": number, \"sugar\": number, \"fat\": number, \"fiber\": number, \"sodium\": number, \"saturatedFat\": number }",
-      messages: [
-        {
-          role: "user",
-          content: `Estimate the per-serving nutrition facts for this product.\nProduct: ${productName}\nBrand: ${brand}\nIngredients (if known): ${ingredients || 'Unknown'}\n\nReturn only the JSON object.`
-        }
-      ]
+      contents: [{
+        parts: [{
+          text: `You are an expert nutritionist. Estimate the per-serving nutrition facts for this product. Return ONLY valid JSON matching this exact schema, no markdown blocks, no extra text: { "calories": number, "protein": number, "carbs": number, "sugar": number, "fat": number, "fiber": number, "sodium": number, "saturatedFat": number }\n\nProduct: ${productName}\nBrand: ${brand}\nIngredients (if known): ${ingredients || 'Unknown'}`
+        }]
+      }],
+      generationConfig: {
+        responseMimeType: "application/json"
+      }
     };
 
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+
+    const response = await fetch(url, {
       method: "POST",
-      headers: {
-        "x-api-key": anthropicKey,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
       const errText = await response.text();
-      console.error("Anthropic error:", errText);
-      throw new Error("Failed to fetch from Anthropic API: " + response.statusText);
+      console.error("Gemini error:", errText);
+      throw new Error("Failed to fetch from Gemini API");
     }
 
     const data = await response.json();
-    const resultText = data.content[0].text;
+    const resultText = data.candidates[0].content.parts[0].text;
     
     // Attempt to parse the response as JSON
     const nutrition = JSON.parse(resultText);

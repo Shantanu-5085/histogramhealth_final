@@ -1929,7 +1929,7 @@ async function fetchNutritionFromAI(productName, brand, ingredients=""){
 
     if(error) {
       console.warn("Edge function error:", error);
-      return { error: "AI proxy failed — Please ensure the Edge Function is deployed and ANTHROPIC_API_KEY is set in Supabase Secrets." };
+      return { error: "AI proxy failed — Please ensure the Edge Function is deployed and GEMINI_API_KEY is set in Supabase Secrets." };
     }
 
     if(data && typeof data.calories === 'number') {
