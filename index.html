@@ -205,8 +205,11 @@ select option{background:white;color:var(--text)}
   .g2,.g3,.g4{grid-template-columns:1fr}
   .nav-links{display:none}
   .section{padding:64px 18px}
-  .mobile-nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(241,245,243,0.97);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:8px 0}
+  .mobile-nav{display:flex!important;position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(241,245,243,0.97);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 }
+.mn-btn { color: var(--slate-mid); }
+.mn-btn.active { color: var(--primary); }
+.mn-btn.active .mn-icon { transform: scale(1.15) translateY(-2px); }
 </style>
 </head>
 <body>
@@ -768,15 +771,21 @@ function decodeAdditive(tag){
 }
 
 // ── NAVIGATION ────────────────────────────────────────────────────────────────
-function scrollToSection(id){
-  const el=document.getElementById(id);
-  if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+
+// ── NAVIGATION & SCROLL ───────────────────────────────────────────────────────
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    const y = el.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
 }
+
 const NAV_IDS=["home","scanner","result","compare","blog","profile"];
 const observer=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
     if(e.isIntersecting&&e.intersectionRatio>.3){
-      document.querySelectorAll(".nl").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".nl, .mn-btn").forEach(b=>b.classList.remove("active"));
       document.querySelectorAll(`[data-section="${e.target.id}"]`).forEach(b=>b.classList.add("active"));
     }
   });
@@ -785,10 +794,10 @@ NAV_IDS.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe
 
 // ── MOBILE NAV ────────────────────────────────────────────────────────────────
 (function(){
-  const items=[{id:"home",l:"Home",e:"🏠"},{id:"scanner",l:"Scanner",e:"📷"},{id:"result",l:"Result",e:"📊"},{id:"compare",l:"Compare",e:"⚖️"},{id:"blog",l:"Blog",e:"📚"},{id:"profile",l:"Profile",e:"👤"}];
+  const items=[{id:"home",l:"Home",e:"🏠"},{id:"scanner",l:"Scanner",e:"📷"},{id:"result",l:"Result",e:"📊"},{id:"compare",l:"Compare",e:"⚖️"},{id:"profile",l:"Profile",e:"👤"}];
   document.getElementById("mobileNav").innerHTML=items.map(n=>`
-    <button data-section="${n.id}" onclick="scrollToSection('${n.id}')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;padding:6px 0;color:var(--text3);font-family:'Outfit',sans-serif;font-size:10px;font-weight:400;transition:color .2s">
-      <span style="font-size:17px">${n.e}</span>${n.l}
+    <button class="mn-btn" data-section="${n.id}" onclick="scrollToSection('${n.id}')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;cursor:pointer;padding:8px 0;transition:all .2s">
+      <span class="mn-icon" style="font-size:20px;transition:transform .2s">${n.e}</span><span style="font-family:'Outfit',sans-serif;font-size:10px;font-weight:600">${n.l}</span>
     </button>`).join("");
 })();
 
@@ -1074,7 +1083,7 @@ function parseServingGrams(str){
 // Scale a nutrition object by a multiplier
 function scaleNutrition(n, mult){
   const r={};
-  for(const k in n) r[k]=Math.round(n[k]*mult*10)/10;
+  for(const k in n) r[k]=Number((n[k]*mult).toFixed(1)); // Fix: guarantee precise string to float coercion without IEEE noise
   r.sodium=Math.round(n.sodium*mult);
   r.calories=Math.round(n.calories*mult);
   return r;
@@ -1465,12 +1474,12 @@ function renderCompare(){
     tHTML+=`
       <div class="cmp-cell" style="background:${w==="a"?"rgba(46,125,50,.06)":"transparent"}">
         <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:${w==="a"?"var(--green-light)":"var(--text)"}">${aV}${m.u}</div>
-        <div style="width:70%;height:5px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:${(aV/mx)*100}%;height:100%;border-radius:3px;background:${w==="a"?"var(--primary-lt)":"#CBD5D0"}"></div></div>
+        <div style="width:70%;height:5px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:${((aV/mx)*100).toFixed(1)}%;height:100%;border-radius:3px;background:${w==="a"?"var(--primary-lt)":"#CBD5D0"}"></div></div>
       </div>
       <div style="padding:14px 6px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;color:var(--text3);background:var(--bg);text-align:center">${m.l}</div>
       <div class="cmp-cell" style="background:${w==="b"?"rgba(46,125,50,.06)":"transparent"}">
         <div style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:${w==="b"?"var(--green-light)":"var(--text)"}">${bV}${m.u}</div>
-        <div style="width:70%;height:5px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:${(bV/mx)*100}%;height:100%;border-radius:3px;background:${w==="b"?"var(--primary-lt)":"#CBD5D0"}"></div></div>
+        <div style="width:70%;height:5px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:${((bV/mx)*100).toFixed(1)}%;height:100%;border-radius:3px;background:${w==="b"?"var(--primary-lt)":"#CBD5D0"}"></div></div>
       </div>`;
   });
   document.getElementById("cmpTable").innerHTML=tHTML;
@@ -1559,7 +1568,7 @@ function updateProfileAvatar(){
 function updateStats(){
   const h=parseFloat(document.getElementById("pHeight").value)||172;
   const w=parseFloat(document.getElementById("pWeight").value)||68;
-  const bmi=(w/((h/100)**2)).toFixed(1);
+  const bmi=Number((w/((h/100)**2)).toFixed(1)); // Fix: Coerce back to Number to prevent string logic bugs
   const bmiLabel=bmi<18.5?"Underweight":bmi<25?"Normal":bmi<30?"Overweight":"Obese";
   const bmiC=bmi<18.5?"#F59E0B":bmi<25?"#34C759":bmi<30?"#F59E0B":"#F4522D";
   const cal=selectedGoal==="weight-loss"?1600:selectedGoal==="muscle-gain"?2800:2200;
@@ -1813,7 +1822,8 @@ document.querySelectorAll('.btn-mag').forEach(btn=>{
     const rect=btn.getBoundingClientRect();
     const x=e.clientX-rect.left-rect.width/2;
     const y=e.clientY-rect.top-rect.height/2;
-    btn.style.transform=`translate(${x*.18}px,${y*.22}px) translateY(-2px)`;
+    // Fix: Round translations to prevent sub-pixel blurriness
+    btn.style.transform=`translate(${Math.round(x*.18)}px,${Math.round(y*.22)}px) translateY(-2px)`;
   });
   btn.addEventListener('mouseleave',()=>{
     btn.style.transform='';
