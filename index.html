@@ -471,9 +471,9 @@ select option{background:white;color:var(--text)}
   <!-- PROFILE CONTENT (Hidden if logged out) -->
   <div id="profileBody" style="display:none;max-width:900px;margin:0 auto">
     <div style="display:flex;align-items:center;gap:20px;margin-bottom:36px;padding:20px 24px;background:var(--surface);border-radius:20px;border:1px solid var(--border);flex-wrap:wrap">
-      <div id="profileAvatar" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:26px;color:white;font-weight:900">A</div>
+      <div id="profileAvatar" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:26px;color:white;font-weight:900">U</div>
       <div>
-        <h3 id="profileNameDisplay" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">Alex Morgan</h3>
+        <h3 id="profileNameDisplay" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">My Profile</h3>
         <p style="color:var(--text3);font-family:'Outfit',sans-serif;font-size:13px">Personalized analysis active</p>
       </div>
       <span style="margin-left:auto;background:rgba(46,125,50,.1);color:var(--primary);font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;padding:5px 14px;border-radius:20px;border:1px solid rgba(46,125,50,.22)">Pro Member</span>
@@ -483,11 +483,11 @@ select option{background:white;color:var(--text)}
       <div class="card">
         <span class="eyebrow" style="margin-bottom:14px">Personal Details</span>
         <div style="display:flex;flex-direction:column;gap:14px">
-          <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Full Name</label><input type="text" id="pName" value="Alex Morgan" oninput="updateProfileAvatar()"/></div>
+          <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Full Name</label><input type="text" id="pName" placeholder="Full Name" value="" oninput="updateProfileAvatar()"/></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Age</label><input type="number" id="pAge" value="28"/></div>
-            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Height (cm)</label><input type="number" id="pHeight" value="172" oninput="updateStats()"/></div>
-            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Weight (kg)</label><input type="number" id="pWeight" value="68" oninput="updateStats()"/></div>
+            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Age</label><input type="number" id="pAge" placeholder="28" value=""/></div>
+            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Height (cm)</label><input type="number" id="pHeight" placeholder="172" value="" oninput="updateStats()"/></div>
+            <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Weight (kg)</label><input type="number" id="pWeight" placeholder="68" value="" oninput="updateStats()"/></div>
             <div><label style="font-family:'Outfit',sans-serif;font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:var(--text2)">Diet Type</label>
               <select id="pDiet"><option value="none">No restriction</option><option value="vegetarian">Vegetarian</option><option value="vegan">Vegan</option><option value="gluten-free">Gluten-Free</option><option value="diabetic">Diabetic-Friendly</option></select>
             </div>
