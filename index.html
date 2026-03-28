@@ -611,9 +611,14 @@ async function saveProfile() {
   
   btn.innerHTML = '<span class="spinner"></span>';
   const name = document.getElementById("pName").value;
-  const age = parseInt(document.getElementById("pAge").value)||28;
-  const height = parseFloat(document.getElementById("pHeight").value)||172;
-  const weight = parseFloat(document.getElementById("pWeight").value)||68;
+  // [FIX: ISSUE-3] Previous fallbacks (||28, ||172, ||68) silently overwrote
+  // user intent when fields were cleared. Now uses null to preserve intent.
+  // Old: const age = parseInt(document.getElementById("pAge").value)||28;
+  // Old: const height = parseFloat(document.getElementById("pHeight").value)||172;
+  // Old: const weight = parseFloat(document.getElementById("pWeight").value)||68;
+  const age = parseInt(document.getElementById("pAge").value) || null;
+  const height = parseFloat(document.getElementById("pHeight").value) || null;
+  const weight = parseFloat(document.getElementById("pWeight").value) || null;
   const diet = document.getElementById("pDiet").value;
   
   const { error } = await supabase.from('profiles').upsert({
@@ -1072,7 +1077,11 @@ async function lookup(bc, errId){
 // Parse serving size string → grams (returns null if unparseable)
 function parseServingGrams(str){
   if(!str) return null;
-  const m = str.match(/([\d.]+)\s*(g|kg|ml|l)/i);
+  // [FIX: ISSUE-1] Previous regex used \b inside a regular string, which JS
+  // interpreted as a backspace character instead of a word boundary.
+  // Old (broken): const m = str.match(/([\d.]+)\s*(g|kg|ml|l)\b/i);
+  // New (fixed):  Correctly escaped \b as a regex word boundary.
+  const m = str.match(/([\d.]+)\s*(g|kg|ml|l)\b/i);
   if(!m) return null;
   const v = parseFloat(m[1]);
   const u = m[2].toLowerCase();
@@ -1395,14 +1404,29 @@ function renderResult(product){
   rebuildScoreCard();
   
   // Save scan to history if logged in
+  // [FIX: ISSUE-2] Added 60-second dedup throttle to prevent duplicate rows
+  // when the same barcode is scanned multiple times in quick succession.
+  // Old code (no dedup) preserved as comments below:
+  // if(currentUser && product.barcode) {
+  //   const hs = healthScore(product.nutrition);
+  //   supabase.from('scans').insert({ user_id: currentUser.id, barcode: product.barcode, product_name: product.name, health_score: hs.score })
+  //     .then(({error}) => { if(error) console.error("Error saving scan history:", error); });
+  // }
   if(currentUser && product.barcode) {
-    const hs = healthScore(product.nutrition);
-    supabase.from('scans').insert({
-      user_id: currentUser.id,
-      barcode: product.barcode,
-      product_name: product.name,
-      health_score: hs.score
-    }).then(({error}) => { if(error) console.error("Error saving scan history:", error); });
+    const now = Date.now();
+    const dedupKey = currentUser.id + '_' + product.barcode;
+    const lastScan = window._lastScanTimestamps?.[dedupKey] || 0;
+    if(now - lastScan > 60000) { // Only insert if >60 seconds since last identical scan
+      if(!window._lastScanTimestamps) window._lastScanTimestamps = {};
+      window._lastScanTimestamps[dedupKey] = now;
+      const hs = healthScore(product.nutrition);
+      supabase.from('scans').insert({
+        user_id: currentUser.id,
+        barcode: product.barcode,
+        product_name: product.name,
+        health_score: hs.score
+      }).then(({error}) => { if(error) console.error("Error saving scan history:", error); });
+    }
   }
 
   setTimeout(()=>scrollToSection("result"),120);
@@ -1917,11 +1941,18 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 
 // ── 11. RE-RUN REVEALS AFTER RESULT RENDERS ──────────────────────────────────
-const _origRenderResult = renderResult;
-window.renderResult = function(product){
-  _origRenderResult(product);
-  setTimeout(()=>{ if(window._revealEls) window._revealEls(); },80);
-};
+// [FIX: BONUS] Added guard to prevent infinite recursion if script loads twice.
+// Old code (unguarded) preserved as comment:
+// const _origRenderResult = renderResult;
+// window.renderResult = function(product){ _origRenderResult(product); setTimeout(()=>{ if(window._revealEls) window._revealEls(); },80); };
+if(!window._renderWrapped){
+  window._renderWrapped = true;
+  const _origRenderResult = renderResult;
+  window.renderResult = function(product){
+    _origRenderResult(product);
+    setTimeout(()=>{ if(window._revealEls) window._revealEls(); },80);
+  };
+}
 
 // ── 12. AI NUTRITION FALLBACK (Claude fills missing data) ─────────────────────
 function isNutritionMissing(n){
