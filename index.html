@@ -382,6 +382,11 @@ select option{background:white;color:var(--text)}
           Point any barcode at the camera — detects automatically
         </p>
       </div>
+      <!-- Feature 6: Login nudge for logged-out users -->
+      <div id="loginNudge" style="display:none;margin-top:16px;background:rgba(42,157,143,.07);border:1px solid rgba(42,157,143,.2);border-radius:14px;padding:16px 20px;text-align:center">
+        <p style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--teal);font-weight:600;margin-bottom:10px">🔐 Track your health trends &amp; get personalized insights</p>
+        <button class="btn btn-outline" onclick="scrollToSection('profile')" style="font-size:12px;padding:8px 18px">Sign In to Enable →</button>
+      </div>
       <div style="display:flex;flex-direction:column;gap:20px">
         <div class="card">
           <span class="eyebrow" style="margin-bottom:10px">Manual Entry</span>
@@ -475,6 +480,8 @@ select option{background:white;color:var(--text)}
       <div>
         <h3 id="profileNameDisplay" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:20px">My Profile</h3>
         <p style="color:var(--text3);font-family:'Outfit',sans-serif;font-size:13px">Personalized analysis active</p>
+        <!-- Feature 1: Email display. NOTE: Email source of truth is Supabase Auth -->
+        <p id="profileEmailDisplay" style="color:var(--teal);font-family:'Outfit',sans-serif;font-size:12px;margin-top:2px;font-weight:600"></p>
       </div>
       <span style="margin-left:auto;background:rgba(46,125,50,.1);color:var(--primary);font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;padding:5px 14px;border-radius:20px;border:1px solid rgba(46,125,50,.22)">Pro Member</span>
       <button class="btn btn-ghost" onclick="signOut()" style="font-size:12px;color:var(--coral)">Log Out</button>
@@ -504,7 +511,18 @@ select option{background:white;color:var(--text)}
     </div>
     </div>
     <div class="g4" id="profileStats"></div>
-  </div>
+
+    <!-- Feature 2: Scan History Dashboard -->
+    <div id="scanHistorySection" class="card" style="margin-top:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+        <span class="eyebrow" style="margin-bottom:0">Recent Scans</span>
+        <div style="display:flex;gap:8px">
+          <button id="scanFilterRecent" onclick="setScanFilter('recent')" style="font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;background:var(--primary);color:white;transition:all .2s">Recent</button>
+          <button id="scanFilterRisk" onclick="setScanFilter('risk')" style="font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;border:none;border-radius:8px;padding:5px 12px;cursor:pointer;background:rgba(255,255,255,.06);color:var(--text2);border:1px solid var(--border);transition:all .2s">High Risk</button>
+        </div>
+      </div>
+      <div id="scanHistoryList" style="font-family:'Outfit',sans-serif;font-size:13px;color:var(--text3)">Loading scan history…</div>
+    </div>
 </section>
 
 </main>
@@ -546,13 +564,19 @@ supabase.auth.onAuthStateChange(async (event, session) => {
   currentUser = session?.user || null;
   const wall = document.getElementById("authWall");
   const body = document.getElementById("profileBody");
+  const nudge = document.getElementById("loginNudge");
   if (currentUser) {
     wall.style.display = "none";
     body.style.display = "block";
+    if(nudge) nudge.style.display = "none";  // Feature 6: hide nudge when logged in
+    // Feature 1: NOTE: Email source of truth is Supabase Auth
+    const emailEl = document.getElementById("profileEmailDisplay");
+    if(emailEl) emailEl.textContent = currentUser.email || "";
     await loadProfile();
   } else {
     wall.style.display = "block";
     body.style.display = "none";
+    if(nudge) nudge.style.display = "block"; // Feature 6: show nudge when logged out
   }
 });
 
@@ -603,6 +627,9 @@ async function loadProfile() {
     updateProfileAvatar();
     updateStats();
   }
+  // Feature 2 & 3: Load real scan data
+  await loadScanHistory('recent');
+  await loadLiveStats();
 }
 
 async function saveProfile() {
@@ -629,6 +656,10 @@ async function saveProfile() {
     weight: weight,
     diet_type: diet,
     nutrition_goal: selectedGoal,
+    // Feature 5: email mirrored here. email here is a mirror, Supabase Auth is the source of truth.
+    // FUTURE: This email will be used for:
+    // - weekly health reports    - additive alerts    - scan summary digests
+    email: currentUser.email || null,
     updated_at: new Date().toISOString()
   });
 
@@ -639,6 +670,138 @@ async function saveProfile() {
     btn.textContent = "✅ Saved!";
   }
   setTimeout(()=>{ btn.textContent="Save Profile"; }, 2500);
+}
+
+// ── FEATURE 2: SCAN HISTORY DASHBOARD ────────────────────────────────────────
+// TODO: Optimize query later if scale increases
+let _scanFilter = 'recent'; // 'recent' | 'risk'
+
+async function loadScanHistory(filter) {
+  if(!currentUser) return;
+  _scanFilter = filter || _scanFilter;
+  const listEl = document.getElementById('scanHistoryList');
+  if(!listEl) return;
+  listEl.innerHTML = '<span style="color:var(--text3)">Loading…</span>';
+
+  let query = supabase
+    .from('scans')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  // Filter: high risk = health_score < 42
+  if(_scanFilter === 'risk') query = query.lt('health_score', 42);
+
+  const { data, error } = await query;
+  if(error || !data || data.length === 0) {
+    listEl.innerHTML = '<span style="color:var(--text3);font-size:13px">No scans yet — scan a product to see it here.</span>';
+    return;
+  }
+
+  listEl.innerHTML = data.map(s => {
+    const score = s.health_score || 0;
+    const scoreColor = score >= 70 ? '#34C759' : score >= 40 ? '#F59E0B' : '#F4522D';
+    const relTime = _relativeTime(s.created_at);
+    return `<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:36px;height:36px;border-radius:10px;background:${scoreColor}20;border:1.5px solid ${scoreColor}40;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:14px;font-weight:900;color:${scoreColor};flex-shrink:0">${score}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.product_name || 'Unknown product'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${relTime}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setScanFilter(filter) {
+  _scanFilter = filter;
+  const btnRecent = document.getElementById('scanFilterRecent');
+  const btnRisk = document.getElementById('scanFilterRisk');
+  const activeStyle = 'background:var(--primary);color:white;border-color:transparent';
+  const inactiveStyle = 'background:rgba(255,255,255,.06);color:var(--text2);border:1px solid var(--border)';
+  if(btnRecent) btnRecent.style.cssText += filter === 'recent' ? activeStyle : inactiveStyle;
+  if(btnRisk)   btnRisk.style.cssText   += filter === 'risk'   ? activeStyle : inactiveStyle;
+  loadScanHistory(filter);
+}
+
+function _relativeTime(iso) {
+  if(!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if(mins < 1)   return 'Just now';
+  if(mins < 60)  return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if(hrs < 24)   return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+// ── FEATURE 3: LIVE STATS (replaces hardcoded "12" / "3") ────────────────────
+// TODO: Optimize query later if scale increases
+async function loadLiveStats() {
+  if(!currentUser) return;
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+
+  // Total scans this month
+  const { count: totalCount } = await supabase
+    .from('scans').select('*', { count: 'exact', head: true })
+    .eq('user_id', currentUser.id)
+    .gte('created_at', monthStart);
+
+  // High-risk scans (health_score < 42)
+  const { count: riskCount } = await supabase
+    .from('scans').select('*', { count: 'exact', head: true })
+    .eq('user_id', currentUser.id)
+    .lt('health_score', 42);
+
+  // Patch the stats grid with real numbers
+  const statsEl = document.getElementById('profileStats');
+  if(!statsEl) return;
+  // Find and update only the Scanned and Flagged cards (preserve existing BMI/Calories)
+  const cards = statsEl.querySelectorAll('.card');
+  cards.forEach(card => {
+    const label = card.querySelector('div:nth-child(2)');
+    const value = card.querySelector('div:nth-child(1)');
+    if(!label || !value) return;
+    if(label.textContent.trim() === 'Scanned') value.textContent = totalCount ?? '--';
+    if(label.textContent.trim() === 'Flagged')  value.textContent = riskCount  ?? '--';
+  });
+}
+
+// ── FEATURE 4: PROFILE-BASED FOOD FEEDBACK ───────────────────────────────────
+// Uses per-100g logic + user profile (BMI, goal) to surface personalized messages
+function getProfileFeedback(nutrition) {
+  if(!currentUser) return null;
+  const h = parseFloat(document.getElementById('pHeight')?.value) || 0;
+  const w = parseFloat(document.getElementById('pWeight')?.value) || 0;
+  const goal = selectedGoal || 'general';
+
+  const bmi = (h > 0 && w > 0) ? Number((w / ((h/100)**2)).toFixed(1)) : null;
+  const messages = [];
+
+  // Sugar per 100g heuristic
+  if((nutrition.sugar || 0) > 15) {
+    const prefix = bmi && bmi >= 25 ? '⚠️ High sugar for your BMI range' : '⚠️ High sugar content';
+    messages.push({ text: prefix + ` — ${nutrition.sugar}g per serving`, color: '#F59E0B' });
+  }
+  // Sodium
+  if((nutrition.sodium || 0) > 800) {
+    messages.push({ text: `⚠️ High sodium (${nutrition.sodium}mg) — limit intake for your profile`, color: '#F59E0B' });
+  }
+  // Goal: weight-loss + calories
+  if(goal === 'weight-loss' && (nutrition.calories || 0) > 300) {
+    messages.push({ text: `⚠️ Exceeds 300 kcal — consider as an occasional snack on your weight-loss plan`, color: '#E76F51' });
+  }
+  // Goal: muscle-gain + protein positive signal
+  if(goal === 'muscle-gain' && (nutrition.protein || 0) >= 15) {
+    messages.push({ text: `✓ Great protein source (${nutrition.protein}g) — supports your muscle gain goal`, color: '#34C759' });
+  }
+  // Saturated fat
+  if((nutrition.saturatedFat || 0) > 10) {
+    messages.push({ text: `⚠️ High saturated fat — ${nutrition.saturatedFat}g exceeds recommended limits`, color: '#F59E0B' });
+  }
+  return messages.length > 0 ? messages : null;
 }
 
 // ── ADDITIVE DATABASE ────────────────────────────────────────────────────────
@@ -1231,6 +1394,14 @@ function renderResult(product){
   const servingG=parseServingGrams(product.servingSize);
   const nsColors={A:"#038141",B:"#85BB2F",C:"#FECB02",D:"#EE8100",E:"#E63312"};
 
+  // Feature 4: Compute personalized profile-based feedback
+  const feedbackMsgs = getProfileFeedback(n);
+  const profileFeedbackHTML = feedbackMsgs ? `
+    <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:14px 18px;margin-bottom:20px">
+      <div style="font-family:'Outfit',sans-serif;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin-bottom:10px">👤 Personalized Insight</div>
+      ${feedbackMsgs.map(m=>`<div style="display:flex;gap:8px;font-family:'Outfit',sans-serif;font-size:13px;color:${m.color};margin-bottom:6px;align-items:flex-start"><span style="flex-shrink:0">${m.text}</span></div>`).join('')}
+    </div>` : "";
+
   const imgHTML=product.image&&product.image.startsWith("http")
     ?`<div style="display:flex;justify-content:center;margin-bottom:16px"><img src="${product.image}" alt="${product.name}" style="width:100px;height:100px;object-fit:contain;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--border);padding:8px" onerror="this.style.display='none'"/></div>`
     :`<div style="font-size:64px;margin-bottom:12px;line-height:1;text-align:center">🛒</div>`;
@@ -1290,6 +1461,8 @@ function renderResult(product){
     </div>
 
     ${weightCardHTML}
+
+    ${profileFeedbackHTML}
 
     <div class="g2" style="margin-bottom:24px">
       <div class="card">
